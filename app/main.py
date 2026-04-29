@@ -76,3 +76,9 @@ async def product_page(request: Request, product_id: int):
 async def api_recommend(history: Optional[List[int]] = Query(None)):
     recs = engine.get_recommendations(history or [])
     return {"recommendations": recs}
+
+
+
+if __name__ == "__main__":
+    import uvicorn
+    uvicorn.run("main:app", host="0.0.0.0", port=10000)
