@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+sentence-transformers
+scikit-learn>=1.4.0
+pandas
+joblib
+python-dotenv
+
+jinja2

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Rentalmarks AI | {{ product.title }}</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body { font-family: sans-serif; max-width: 900px; margin: auto; padding: 20px; background: #f0f2f5; }
+        .product-hero { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
+        .rec-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+        .card { background: white; padding: 15px; border-radius: 8px; border: 1px solid #ddd; cursor: pointer; }
+        .card:hover { border-color: #3498db; }
+        .tag { font-size: 0.7em; color: #27ae60; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="product-hero">
+        <h1>{{ product.title }}</h1>
+        <p>Category: <strong>{{ product.category }}</strong></p>
+        <p>{{ product.description }}</p>
+        <small>Product ID: <span id="current-id">{{ product.id }}</span></small>
+    </div>
+
+    <div style="margin-top: 30px;">
+        <h3>Recommended Gear</h3>
+        <div id="rec-list" class="rec-grid">
+            </div>
+    </div>
+
+    <script>
+        $(document).ready(function() {
+            // 1. Get Current ID from Jinja2
+            const currentId = parseInt("{{ product.id }}");
+            
+            // 2. Load and Update History
+            let history = JSON.parse(localStorage.getItem('rental_history')) || [];
+            
+            // 3. Prepare Query (Blend current page with history)
+            let queryHistory = [...history];
+            if (!queryHistory.includes(currentId)) {
+                queryHistory.push(currentId);
+            }
+
+            // 4. Fetch Recommendations
+            $.ajax({
+                url: "/api/v1/recommend",
+                data: { history: queryHistory },
+                traditional: true,
+                success: function(data) {
+                    const list = $('#rec-list');
+                    if (data.recommendations.length > 0) {
+                        data.recommendations.forEach(id => {
+                            list.append(`
+                                <div class="card" onclick="window.location.href='/product/${id}'">
+                                    <span class="tag">AI PICK</span><br>
+                                    <strong>Item ID: ${id}</strong><br>
+                                    <small>View Related Gear</small>
+                                </div>
+                            `);
+                        });
+                    } else {
+                        list.html('<p>Keep browsing to unlock more AI picks.</p>');
+                    }
+                }
+            });
+
+            // 5. Save this visit to history for next time
+            if (!history.includes(currentId)) {
+                history.push(currentId);
+                if (history.length > 10) history.shift();
+                localStorage.setItem('rental_history', JSON.stringify(history));
+            }
+        });
+    </script>
+</body>
+</html>
